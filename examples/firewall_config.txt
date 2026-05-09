@@ -1,0 +1,60 @@
+# Sanitized Firewall Ruleset — Example Evidence File
+# Device: FortiGate 600E | Zone: DMZ-to-PROD
+# Last Modified: 2024-11-15 | Modified By: netadmin@company.sa
+
+config firewall policy
+    edit 101
+        set name "Allow-HTTPS-DMZ-to-PROD"
+        set srcintf "dmz"
+        set dstintf "prod-lan"
+        set srcaddr "DMZ_Servers"
+        set dstaddr "PROD_AppServers"
+        set action accept
+        set schedule "always"
+        set service "HTTPS"
+        set logtraffic all
+        set comments "Approved CAB-2024-089"
+    next
+    edit 102
+        set name "Allow-SSH-Admin"
+        set srcintf "mgmt"
+        set dstintf "prod-lan"
+        set srcaddr "JumpServer_10.0.1.5"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "SSH"
+        set logtraffic all
+        set comments "Emergency access - review pending"
+    next
+    edit 103
+        set name "DENY-Direct-Internet-PROD"
+        set srcintf "prod-lan"
+        set dstintf "wan1"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 104
+        set name "Allow-Any-Any-TEMP"
+        set srcintf "any"
+        set dstintf "any"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set logtraffic disable
+        set comments "TEMP - added 2024-10-01 - NO CAB APPROVAL"
+    next
+end
+
+# ACL Summary:
+# Total rules: 4
+# Deny-all default: YES (implicit)
+# Rules with no logging: 1 (rule 104)
+# Rules without CAB approval: 1 (rule 104)
+# Overly permissive rules: 1 (rule 104 - any/any)
