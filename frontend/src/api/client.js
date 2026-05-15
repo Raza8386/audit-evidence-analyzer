@@ -78,3 +78,12 @@ export function exportSessionPdfUrl(sessionId) {
 export function exportJsonUrl(sessionId, findingId) {
   return `/api/export/json/${sessionId}/${findingId}`
 }
+
+export async function submitAuditorOverride(sessionId, findingId, override) {
+  const { data } = await api.put(
+    `/session/${sessionId}/finding/${findingId}/override`,
+    override,
+    { headers: { 'Content-Type': 'application/json' } }
+  )
+  return data
+}

@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional
 from enum import Enum
+from datetime import datetime
 
 
 class ControlAssessment(str, Enum):
@@ -67,6 +68,14 @@ class KSARegulatoryMapping(BaseModel):
     compliance_status: ComplianceStatus = ComplianceStatus.NOT_APPLICABLE
 
 
+class AuditorOverride(BaseModel):
+    risk_rating: Optional[RiskRating] = None
+    control_assessment: Optional[ControlAssessment] = None
+    justification: str = ""
+    overridden_by: str = ""
+    overridden_at: Optional[datetime] = None
+
+
 class TokenUsage(BaseModel):
     input_tokens: int = 0
     output_tokens: int = 0
@@ -96,6 +105,14 @@ class FindingCard(BaseModel):
     dual_assessment: Optional[DualAssessment] = None
     ksa_regulatory_mapping: Optional[KSARegulatoryMapping] = None
     token_usage: TokenUsage = TokenUsage()
+    auditor_override: Optional[AuditorOverride] = None
+
+
+class AuditorOverrideRequest(BaseModel):
+    risk_rating: Optional[RiskRating] = None
+    control_assessment: Optional[ControlAssessment] = None
+    justification: str = ""
+    overridden_by: str = ""
 
 
 class AnalysisRequest(BaseModel):

@@ -1,12 +1,11 @@
-import uuid
-from typing import Annotated
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile, Depends
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 
 from ..config import get_settings, ALL_ALLOWED_EXTENSIONS
-from ..models.finding import AnalysisRequest, AnalysisResponse
-from ..models.session import Session, PolicyDocument
+from ..models.finding import AnalysisResponse, AuditorOverride, AuditorOverrideRequest
+from ..models.session import Session
 from ..services.claude_service import analyze_evidence
 from ..services.evidence_parser import parse_evidence_files
 from ..services.finding_builder import build_analysis_response
@@ -96,6 +95,24 @@ async def get_session(session_id: str):
 async def clear_session(session_id: str):
     _sessions.pop(session_id, None)
     return {"status": "cleared"}
+
+
+@router.put("/session/{session_id}/finding/{finding_id}/override")
+async def override_finding(session_id: str, finding_id: str, body: AuditorOverrideRequest):
+    session = _sessions.get(session_id)
+    if not session:
+        raise HTTPException(404, "Session not found.")
+    sf = next((f for f in session.findings if f.finding_id == finding_id), None)
+    if not sf:
+        raise HTTPException(404, "Finding not found.")
+    sf.finding.auditor_override = AuditorOverride(
+        risk_rating=body.risk_rating,
+        control_assessment=body.control_assessment,
+        justification=body.justification,
+        overridden_by=body.overridden_by,
+        overridden_at=datetime.now(timezone.utc),
+    )
+    return {"status": "ok", "auditor_override": sf.finding.auditor_override}
 
 
 # ─── Export ──────────────────────────────────────────────────────────────────
